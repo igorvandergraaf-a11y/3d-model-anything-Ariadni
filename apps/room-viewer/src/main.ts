@@ -174,6 +174,8 @@ async function loadRoom(id: string, updated?: RoomModule) {
     if (reference) retained.push(reference);
     if (replaced && replaced !== next) {
       if (replaced.environment.mirror !== next.environment.mirror) disposeMirror(replaced.environment.mirror);
+      const kept = new Set(next.environment.mirrors?.map(m => m.material));
+      replaced.environment.mirrors?.forEach(m => { if (!kept.has(m.material)) disposeMirror(m.material); });
       disposeObjects([replaced.group, replaced.lights], retained);
     }
     if (oldReference) disposeObjects([oldReference], retained);

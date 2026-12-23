@@ -15,3 +15,6 @@ data/scans/
 apps/house-capture/release/screenshots/
 
 HouseCapture.xcodeproj/
+
+# Personal rooms: never published with this repository
+demos/private/

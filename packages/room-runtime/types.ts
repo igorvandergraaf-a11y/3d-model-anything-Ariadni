@@ -33,7 +33,9 @@ export interface BuiltRoom {
   walkable(x: number, z: number): boolean;
   camera: { orbit: V3; target: V3; walk: V3; walkLook: V3 };
   /** where to capture the room's own environment map from, and an optional mirror */
-  environment: { center: V3; intensity: number; mirror?: THREE.MeshStandardMaterial; mirrorAt?: V3 };
+  environment: { center: V3; intensity: number; mirror?: THREE.MeshStandardMaterial; mirrorAt?: V3;
+    /** further mirrors, each reflecting the scene from its own position (a house has several) */
+    mirrors?: { material: THREE.MeshStandardMaterial; at: V3 }[] };
   /** the source capture for Scan/Overlay: the textured scan, or RoomPlan's boxes */
   loadReference(onProgress?: (p: number) => void): Promise<THREE.Object3D>;
   /** reference materials are unlit/baked (scan) or schematic (RoomPlan) */
