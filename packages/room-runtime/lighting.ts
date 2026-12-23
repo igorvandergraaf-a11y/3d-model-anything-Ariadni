@@ -4,11 +4,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 // Keep the render targets, not just their textures: disposing only a texture leaks
 // framebuffer/renderbuffer allocations every time a room's environment is rebaked.
 const environments = new WeakMap<THREE.Scene, THREE.WebGLRenderTarget>();
-const mirrors = new WeakMap<THREE.MeshStandardMaterial, THREE.WebGLCubeRenderTarget>();
+const mirrorTargets = new WeakMap<THREE.MeshStandardMaterial, THREE.WebGLCubeRenderTarget>();
 export function disposeMirror(material?: THREE.MeshStandardMaterial) {
   if (!material) return;
-  mirrors.get(material)?.dispose();
-  mirrors.delete(material);
+  mirrorTargets.get(material)?.dispose();
+  mirrorTargets.delete(material);
   material.envMap = null;
 }
 function replaceEnvironment(scene: THREE.Scene, target: THREE.WebGLRenderTarget) {
@@ -46,6 +46,7 @@ export function bakeEnvironment(
   intensity = 0.55,
   size = 256,
   bounces = 1,
+  mirrors: { material: THREE.MeshStandardMaterial; at: THREE.Vector3 }[] = [],
 ) {
   const pmrem = new THREE.PMREMGenerator(renderer);
   // The previous room may have frozen the renderer's shadow maps. Refresh for
@@ -74,12 +75,14 @@ export function bakeEnvironment(
   // nothing in the room moves, so render the shadow maps once
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
-  if (mirror) {
-    const view = capture(mirrorAt, 512);
-    mirrors.get(mirror)?.dispose();
-    mirrors.set(mirror, view);
-    mirror.envMap = view.texture;
-    mirror.envMapIntensity = 1;
-    mirror.needsUpdate = true;
-  }
+  // capture every view before assigning any, so one mirror never shows up half-finished in another
+  const all = mirror ? [{ material: mirror, at: mirrorAt }, ...mirrors] : mirrors;
+  const views = all.map((m) => capture(m.at, 512));
+  all.forEach(({ material }, i) => {
+    mirrorTargets.get(material)?.dispose();
+    mirrorTargets.set(material, views[i]);
+    material.envMap = views[i].texture;
+    material.envMapIntensity = 1;
+    material.needsUpdate = true;
+  });
 }

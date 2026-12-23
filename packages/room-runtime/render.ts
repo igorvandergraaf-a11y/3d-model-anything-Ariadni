@@ -252,6 +252,6 @@ export function applyRoomRendering(renderer: THREE.WebGLRenderer, scene: THREE.S
       }
     });
   }
-  bakeEnvironment(renderer, scene, e.mirror, new THREE.Vector3(...e.center), e.mirrorAt && new THREE.Vector3(...e.mirrorAt), e.intensity, r.envSize, r.envBounces);
+  bakeEnvironment(renderer, scene, e.mirror, new THREE.Vector3(...e.center), e.mirrorAt && new THREE.Vector3(...e.mirrorAt), e.intensity, r.envSize, r.envBounces, e.mirrors?.map((m) => ({ material: m.material, at: new THREE.Vector3(...m.at) })));
   off.forEach(([l, i]) => (l.intensity = i));
 }
